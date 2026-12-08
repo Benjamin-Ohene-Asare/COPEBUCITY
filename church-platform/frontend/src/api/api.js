@@ -179,3 +179,19 @@ export const getAnnouncements = () =>
 
 export const getAnnouncement = (slug) =>
   request(`/announcements/${slug}/`);
+
+
+
+
+// ==========================================
+// BIBLE
+// ==========================================
+
+export const getBibleTranslations = (options = {}) =>
+  request("/presenter/bible/translations/", options);
+
+export const getBibleBooks = (options = {}) =>
+  request("/presenter/bible/books/", options);
+
+export const getBibleVerses = (params, options = {}) =>
+  request(`/presenter/bible/verses/?${new URLSearchParams(params).toString()}`, options);

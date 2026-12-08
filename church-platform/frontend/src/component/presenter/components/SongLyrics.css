@@ -1,0 +1,665 @@
+
+/* =========================================================
+   SONG WORKSPACE
+   Keeps the entire song interface inside the available
+   browser height. The workspace itself does not scroll.
+========================================================= */
+
+.song-workspace {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  padding: 14px 18px;
+  color: #e8eef8;
+  background: #070d18;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.song-workspace * {
+  box-sizing: border-box;
+}
+
+/* =========================================================
+   HEADER
+   The header stays visible while the editor panels scroll.
+========================================================= */
+
+.song-header,
+.song-editor-heading,
+.song-section-heading,
+.song-library-heading,
+.song-slide-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.song-header {
+  flex: 0 0 auto;
+  margin-bottom: 12px;
+}
+
+.song-eyebrow {
+  color: #6b9cf2;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 2px;
+}
+
+.song-header h2 {
+  margin: 4px 0;
+  font-size: 23px;
+}
+
+.song-header p,
+.song-editor-heading p,
+.song-section-heading p {
+  margin: 0;
+  color: #8190a8;
+  font-size: 12px;
+}
+
+/* =========================================================
+   BUTTONS
+========================================================= */
+
+.song-primary-btn,
+.song-secondary-btn {
+  flex: 0 0 auto;
+  border: 0;
+  border-radius: 7px;
+  padding: 9px 13px;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.song-primary-btn {
+  color: #fff;
+  background: #3478e5;
+}
+
+.song-primary-btn:hover {
+  background: #2466ce;
+}
+
+.song-secondary-btn {
+  color: #c9d7ed;
+  background: #17263b;
+  border: 1px solid #2b405e;
+}
+
+.song-secondary-btn:hover {
+  background: #223653;
+}
+
+/* =========================================================
+   MAIN TWO-COLUMN LAYOUT
+   Library is on the left; editor occupies remaining space.
+========================================================= */
+
+.song-layout {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: 250px minmax(0, 1fr);
+  gap: 14px;
+  align-items: stretch;
+  overflow: hidden;
+}
+
+.song-library,
+.song-editor {
+  min-width: 0;
+  min-height: 0;
+  background: #0c1625;
+  border: 1px solid #24334b;
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+/* =========================================================
+   SONG LIBRARY
+   Only the list scrolls when there are many saved songs.
+========================================================= */
+
+.song-library {
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+}
+
+.song-library-heading {
+  flex: 0 0 auto;
+  margin-bottom: 12px;
+}
+
+.song-library-heading h3,
+.song-editor-heading h3 {
+  margin: 0;
+  font-size: 14px;
+}
+
+.song-library-heading span {
+  color: #8493aa;
+  font-size: 10px;
+}
+
+.song-search,
+.song-field input,
+.song-lyrics-input,
+.song-slide-textarea {
+  width: 100%;
+  color: #e8eef8;
+  background: #08111e;
+  border: 1px solid #2a3b55;
+  border-radius: 7px;
+  outline: none;
+  font-family: inherit;
+}
+
+.song-search {
+  flex: 0 0 auto;
+  padding: 10px;
+  font-size: 11px;
+}
+
+.song-search:focus,
+.song-field input:focus,
+.song-lyrics-input:focus,
+.song-slide-textarea:focus {
+  border-color: #4d8df0;
+}
+
+.song-list {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  margin-top: 12px;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding-right: 4px;
+}
+
+.song-library-item {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  background: #101e30;
+  border: 1px solid transparent;
+  border-radius: 8px;
+}
+
+.song-library-item.active {
+  background: #142b4a;
+  border-color: #3478e5;
+}
+
+.song-library-open {
+  flex: 1;
+  min-width: 0;
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  color: #e8eef8;
+  background: transparent;
+  border: 0;
+  text-align: left;
+  cursor: pointer;
+}
+
+.song-library-open strong {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 11px;
+}
+
+.song-library-open small,
+.song-library-open span {
+  color: #8493aa;
+  font-size: 9px;
+}
+
+.song-delete-btn {
+  margin-right: 7px;
+  color: #a9b7ca;
+  background: transparent;
+  border: 0;
+  font-size: 19px;
+  cursor: pointer;
+}
+
+.song-empty,
+.song-no-slides {
+  padding: 25px 10px;
+  color: #8190a8;
+  text-align: center;
+}
+
+.song-empty-icon,
+.song-no-slides > span {
+  color: #6b9cf2;
+  font-size: 26px;
+}
+
+.song-empty p,
+.song-no-slides h4 {
+  color: #dce6f5;
+  font-size: 12px;
+}
+
+.song-empty small,
+.song-no-slides p {
+  font-size: 10px;
+}
+
+/* =========================================================
+   SONG EDITOR
+   Uses fixed content areas so the whole editor fits.
+========================================================= */
+
+.song-editor {
+  padding: 14px;
+  display: grid;
+  grid-template-rows: auto auto minmax(115px, 0.65fr) minmax(220px, 1.35fr);
+  gap: 12px;
+  overflow: hidden;
+}
+
+.song-editor-heading {
+  min-width: 0;
+  padding-bottom: 10px;
+  border-bottom: 1px solid #24334b;
+}
+
+.song-editor-actions {
+  display: flex;
+  gap: 7px;
+  flex-wrap: wrap;
+}
+
+/* =========================================================
+   SONG DETAILS
+========================================================= */
+
+.song-details {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  min-height: 0;
+}
+
+.song-field {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.song-field label {
+  color: #8fa1ba;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 1px;
+}
+
+.song-field input {
+  min-height: 36px;
+  padding: 9px;
+  font-size: 11px;
+}
+
+/* =========================================================
+   LYRICS CONTENT
+   The textarea scrolls internally instead of expanding
+   the entire page.
+========================================================= */
+
+.song-lyrics-section,
+.song-slide-section {
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.song-section-heading {
+  flex: 0 0 auto;
+  margin-bottom: 8px;
+}
+
+.song-section-heading h4 {
+  margin: 0 0 4px;
+  font-size: 12px;
+}
+
+.song-lyrics-input {
+  flex: 1;
+  min-height: 0;
+  display: block;
+  padding: 10px;
+  resize: none;
+  overflow-y: auto;
+  font-size: 11px;
+  line-height: 1.6;
+}
+
+/* =========================================================
+   PRESENTATION SLIDE EDITOR
+   The slide area uses its own internal scrolling.
+========================================================= */
+
+.song-slide-section {
+  border-top: 1px solid #24334b;
+  padding-top: 10px;
+}
+
+.song-slide-editor {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: 155px minmax(0, 1fr);
+  gap: 10px;
+  padding: 9px;
+  background: #08111e;
+  border: 1px solid #24334b;
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+/* Slide list scrolls independently. */
+
+.song-slide-sidebar {
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding-right: 4px;
+}
+
+.song-slide-number {
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 5px;
+  padding: 9px;
+  color: #cbd7e8;
+  background: #101e30;
+  border: 1px solid #263a55;
+  border-radius: 7px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.song-slide-number.active {
+  background: #17365e;
+  border-color: #4389f0;
+}
+
+.song-slide-number span {
+  color: #6b9cf2;
+  font-size: 10px;
+  font-weight: 800;
+}
+
+.song-slide-number small {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 9px;
+}
+
+/* Slide work area keeps toolbar, text editor and preview
+   inside the available height. */
+
+.song-slide-workarea {
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.song-slide-toolbar {
+  flex: 0 0 auto;
+  margin-bottom: 8px;
+  color: #8fa1ba;
+  font-size: 9px;
+  font-weight: 800;
+}
+
+.song-slide-toolbar div {
+  display: flex;
+  gap: 5px;
+}
+
+.song-slide-toolbar button {
+  padding: 6px 9px;
+  color: #cbd7e8;
+  background: #17263b;
+  border: 1px solid #2b405e;
+  border-radius: 5px;
+  font-size: 9px;
+  cursor: pointer;
+}
+
+.song-slide-toolbar button:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+/* Text editor has a controlled height and its own scrollbar. */
+
+.song-slide-textarea {
+  flex: 1;
+  min-height: 65px;
+  padding: 10px;
+  resize: none;
+  overflow-y: auto;
+  font-size: 11px;
+  line-height: 1.6;
+}
+
+/* Preview remains visible below the slide editor. */
+
+.song-slide-preview {
+  flex: 0 0 auto;
+  margin-top: 9px;
+}
+
+.song-slide-preview > span {
+  display: block;
+  margin-bottom: 6px;
+  color: #8190a8;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 1px;
+}
+
+.song-preview-screen {
+  min-height: 90px;
+  max-height: 125px;
+  padding: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #05070b;
+  border: 1px solid #26364e;
+  border-radius: 8px;
+  text-align: center;
+  overflow-y: auto;
+}
+
+.song-preview-screen p {
+  max-width: 900px;
+  margin: 0;
+  color: #fff;
+  font-size: clamp(15px, 1.5vw, 23px);
+  font-weight: 600;
+  line-height: 1.4;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* Empty slide state stays inside the slide section. */
+
+.song-no-slides {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+/* =========================================================
+   SCROLLBAR STYLING
+   Only the panels that need scrolling receive scrollbars.
+========================================================= */
+
+.song-list,
+.song-slide-sidebar,
+.song-lyrics-input,
+.song-slide-textarea,
+.song-preview-screen {
+  scrollbar-width: thin;
+  scrollbar-color: #344967 #0b1524;
+}
+
+.song-list::-webkit-scrollbar,
+.song-slide-sidebar::-webkit-scrollbar,
+.song-lyrics-input::-webkit-scrollbar,
+.song-slide-textarea::-webkit-scrollbar,
+.song-preview-screen::-webkit-scrollbar {
+  width: 6px;
+}
+
+.song-list::-webkit-scrollbar-thumb,
+.song-slide-sidebar::-webkit-scrollbar-thumb,
+.song-lyrics-input::-webkit-scrollbar-thumb,
+.song-slide-textarea::-webkit-scrollbar-thumb,
+.song-preview-screen::-webkit-scrollbar-thumb {
+  background: #344967;
+  border-radius: 10px;
+}
+
+/* =========================================================
+   RESPONSIVE LAYOUT
+   On smaller screens, allow the workspace to scroll because
+   the desktop two-column layout cannot fit on narrow screens.
+========================================================= */
+
+@media (max-width: 900px) {
+  .song-workspace {
+    height: auto;
+    min-height: 100%;
+    overflow: visible;
+  }
+
+  .song-layout {
+    grid-template-columns: 1fr;
+    overflow: visible;
+  }
+
+  .song-library {
+    min-height: 180px;
+    max-height: 250px;
+  }
+
+  .song-list {
+    max-height: 150px;
+  }
+
+  .song-editor {
+    min-height: 700px;
+    grid-template-rows: auto auto minmax(150px, 0.7fr) minmax(350px, 1.3fr);
+  }
+}
+
+@media (max-width: 600px) {
+  .song-workspace {
+    padding: 12px;
+  }
+
+  .song-header,
+  .song-editor-heading,
+  .song-section-heading {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .song-details {
+    grid-template-columns: 1fr;
+  }
+
+  .song-editor {
+    min-height: 850px;
+    grid-template-rows: auto auto minmax(180px, 0.7fr) minmax(420px, 1.3fr);
+  }
+
+  .song-slide-editor {
+    grid-template-columns: 1fr;
+    grid-template-rows: 90px minmax(0, 1fr);
+  }
+
+  .song-slide-sidebar {
+    flex-direction: row;
+    overflow-x: auto;
+    overflow-y: hidden;
+  }
+
+  .song-slide-number {
+    min-width: 105px;
+  }
+
+  .song-editor-actions {
+    width: 100%;
+  }
+}
+
+/* Short desktop screens: reduce spacing to preserve the
+   single-screen editing experience. */
+
+@media (min-width: 901px) and (max-height: 750px) {
+  .song-workspace {
+    padding: 9px 14px;
+  }
+
+  .song-header {
+    margin-bottom: 8px;
+  }
+
+  .song-header h2 {
+    font-size: 19px;
+  }
+
+  .song-editor {
+    padding: 10px;
+    gap: 8px;
+    grid-template-rows: auto auto minmax(90px, 0.6fr) minmax(180px, 1.4fr);
+  }
+
+  .song-slide-editor {
+    grid-template-columns: 135px minmax(0, 1fr);
+  }
+
+  .song-preview-screen {
+    min-height: 65px;
+    max-height: 85px;
+  }
+}

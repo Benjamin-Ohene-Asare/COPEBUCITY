@@ -1,12 +1,29 @@
+
 {
   "rewrites": [
-  {
-    "source": "/sitemap.xml",
-    "destination": "https://copebukrom-backend-six.vercel.app/api/sitemap.xml"
-  },
-  {
-    "source": "/(.*)",
-    "destination": "/index.html"
-  }
-]
+    {
+      "source": "/sitemap.xml",
+      "destination": "https://copebukrom-backend-six.vercel.app/api/sitemap.xml"
+    },
+    {
+      "source": "/events/:slug",
+      "destination": "/api/event-preview?slug=:slug"
+    },
+    {
+      "source": "/events/:slug/",
+      "destination": "/api/event-preview?slug=:slug"
+    },
+    {
+      "source": "/stream/:slug",
+      "destination": "/api/stream-preview?slug=:slug"
+    },
+    {
+      "source": "/stream/:slug/",
+      "destination": "/api/stream-preview?slug=:slug"
+    },
+    {
+      "source": "/(.*)",
+      "destination": "/index.html"
+    }
+  ]
 }

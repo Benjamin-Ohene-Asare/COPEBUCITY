@@ -1,0 +1,163 @@
+
+/* =========================================================
+   BIBLE LOWER THIRD - OBS TRANSPARENT OUTPUT
+========================================================= */
+
+html:has(.bible-lower-third-output),
+body:has(.bible-lower-third-output),
+#root:has(.bible-lower-third-output) {
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  background: transparent !important;
+}
+
+.bible-lower-third-output {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: transparent;
+  pointer-events: none;
+}
+
+.bible-lt-stage {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: flex-end;
+  justify-content: flex-start;
+  padding: 0 5% 6%;
+  box-sizing: border-box;
+}
+
+/* =========================================================
+   MAIN GRAPHIC
+========================================================= */
+
+.bible-lt-graphic {
+  position: relative;
+  display: flex;
+  width: min(1150px, 90vw);
+  min-height: 125px;
+  overflow: hidden;
+
+  background: var(--bible-lt-background);
+  color: var(--bible-lt-text);
+
+  border-left: 8px solid var(--bible-lt-accent);
+  border-radius: 3px;
+
+  box-shadow: 0 12px 35px rgba(0, 0, 0, 0.3);
+
+  font-family: Arial, sans-serif;
+  isolation: isolate;
+
+  animation: bible-lt-slide-in 650ms ease-out both;
+}
+
+/* =========================================================
+   ACCENT DESIGN
+========================================================= */
+
+.bible-lt-accent {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 5px;
+  height: 100%;
+  background: var(--bible-lt-accent);
+  opacity: 0.9;
+}
+
+/* =========================================================
+   CONTENT
+========================================================= */
+
+.bible-lt-content {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  justify-content: center;
+  min-width: 0;
+  padding: 19px 30px;
+}
+
+.bible-lt-reference {
+  margin: 0 0 8px;
+  color: var(--bible-lt-accent);
+
+  font-size: clamp(20px, 2vw, 30px);
+  font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.bible-lt-text {
+  margin: 0;
+  color: var(--bible-lt-text);
+
+  font-size: clamp(17px, 1.7vw, 28px);
+  font-weight: 500;
+  line-height: 1.4;
+
+  overflow-wrap: anywhere;
+}
+
+.bible-lt-translation {
+  margin-top: 9px;
+  color: var(--bible-lt-accent);
+
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  opacity: 0.9;
+}
+
+/* =========================================================
+   ANIMATION
+========================================================= */
+
+@keyframes bible-lt-slide-in {
+  from {
+    opacity: 0;
+    transform: translateX(-100px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+/* =========================================================
+   RESPONSIVE
+========================================================= */
+
+@media (max-width: 700px) {
+  .bible-lt-stage {
+    padding: 0 4% 6%;
+  }
+
+  .bible-lt-graphic {
+    width: 92vw;
+    min-height: 100px;
+  }
+
+  .bible-lt-content {
+    padding: 15px 20px;
+  }
+
+  .bible-lt-reference {
+    font-size: 20px;
+  }
+
+  .bible-lt-text {
+    font-size: 16px;
+  }
+}

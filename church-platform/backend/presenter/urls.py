@@ -54,4 +54,16 @@ path(
         views.quick_scripture_search,
         name="quick-scripture-search",
     ),
+
+    path(
+    "sessions/<uuid:session_key>/bible-lower-third/show/",
+    views.bible_lower_third_show,
+    name="bible-lower-third-show"
+),
+
+path(
+    "sessions/<uuid:session_key>/bible-lower-third/hide/",
+    views.bible_lower_third_hide,
+    name="bible-lower-third-hide"
+),
 ]

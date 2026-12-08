@@ -484,10 +484,7 @@ def detect_scriptures(request):
 
         "detections":
             detections,
-    })  
-    
-    
-    
+    })
 @api_view(["POST"])
 def quick_scripture_search(request):
     query = request.data.get(
@@ -576,4 +573,79 @@ def quick_scripture_search(request):
     return Response({
         "match": parsed,
         "verses": serializer.data,
-    })              
+    })
+@api_view(["POST"])
+def bible_lower_third_show(request, session_key):
+    try:
+        session = PresenterSession.objects.get(
+            session_key=session_key
+        )
+    except PresenterSession.DoesNotExist:
+        return Response(
+            {"detail": "Presenter session not found."},
+            status=404
+        )
+
+    reference = request.data.get("reference", "")
+    text = request.data.get("text", "")
+    translation = request.data.get("translation", "KJV")
+
+    if not reference or not text:
+        return Response(
+            {"detail": "Reference and verse text are required."},
+            status=400
+        )
+
+    payload = {
+        "action": "bible_lower_third_show",
+        "bible": {
+            "reference": reference,
+            "text": text,
+            "translation": translation,
+        }
+    }
+
+    channel_layer = get_channel_layer()
+
+    async_to_sync(channel_layer.group_send)(
+        f"presenter_{session_key}",
+        {
+            "type": "presenter_message",
+            "payload": payload,
+        }
+    )
+
+    return Response({
+        "success": True,
+        **payload
+    })
+@api_view(["POST"])
+def bible_lower_third_hide(request, session_key):
+    try:
+        PresenterSession.objects.get(
+            session_key=session_key
+        )
+    except PresenterSession.DoesNotExist:
+        return Response(
+            {"detail": "Presenter session not found."},
+            status=404
+        )
+
+    payload = {
+        "action": "bible_lower_third_hide"
+    }
+
+    channel_layer = get_channel_layer()
+
+    async_to_sync(channel_layer.group_send)(
+        f"presenter_{session_key}",
+        {
+            "type": "presenter_message",
+            "payload": payload,
+        }
+    )
+
+    return Response({
+        "success": True,
+        **payload
+    })

@@ -1,3 +1,9 @@
+
+/* =====================================================
+   GLOBAL RESET
+   Prevents default browser margins and unwanted overflow.
+===================================================== */
+
 * {
   box-sizing: border-box;
 }
@@ -8,13 +14,20 @@ body,
   margin: 0;
   padding: 0;
   width: 100%;
-  min-height: 100%;
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
   background: #070d18;
 }
 
+/* =====================================================
+   MAIN PRESENTER APPLICATION
+   The application occupies the full browser viewport.
+===================================================== */
+
 .pew-control {
-  height: 100dvh;
   width: 100%;
+  height: 100dvh;
   min-height: 0;
   display: flex;
   flex-direction: column;
@@ -39,8 +52,13 @@ body,
   cursor: not-allowed;
 }
 
+/* =====================================================
+   TOP NAVIGATION
+   Header stays visible while workspace content changes.
+===================================================== */
+
 .pew-topbar {
-  flex: none;
+  flex: 0 0 auto;
   min-height: 76px;
   display: flex;
   align-items: center;
@@ -48,13 +66,15 @@ body,
   gap: 16px;
   padding: 10px 18px;
   border-bottom: 1px solid #22314a;
+  background: #070d18;
+  z-index: 20;
 }
 
 .pew-brand {
   flex-shrink: 0;
 }
 
-.pew-brand>span {
+.pew-brand > span {
   color: #548bff;
   font-size: 9px;
   font-weight: 800;
@@ -65,6 +85,8 @@ body,
   margin: 6px 0 0;
   font-size: 23px;
 }
+
+/* Workspace navigation tabs. */
 
 .pew-tabs,
 .pew-status-actions {
@@ -80,6 +102,7 @@ body,
   padding: 13px;
   font-size: 10px;
   font-weight: bold;
+  white-space: nowrap;
 }
 
 .pew-tabs button.active {
@@ -88,6 +111,8 @@ body,
   border-bottom: 2px solid #3975ff;
   border-radius: 8px;
 }
+
+/* Header action buttons. */
 
 .layout-control-btn,
 .open-output {
@@ -103,6 +128,8 @@ body,
   background: #214a93;
 }
 
+/* Live/off-air indicator. */
+
 .broadcast-status {
   display: flex;
   align-items: center;
@@ -112,30 +139,44 @@ body,
   background: #243049;
   font-size: 11px;
   font-weight: bold;
+  white-space: nowrap;
 }
 
 .broadcast-status.live {
   background: #ad1730;
 }
 
-.broadcast-status>span {
+.broadcast-status > span {
   width: 7px;
   height: 7px;
   background: #fff;
   border-radius: 50%;
 }
 
-.pew-control>.pew-error {
-  flex: none;
+/* =====================================================
+   ERROR MESSAGE
+   Error messages remain compact and do not push down
+   the dashboard unnecessarily.
+===================================================== */
+
+.pew-control > .pew-error {
+  flex: 0 0 auto;
   max-height: 48px;
-  overflow: auto;
+  overflow-y: auto;
   padding: 7px 12px;
   background: #4d2029;
   font-size: 12px;
 }
 
+/* =====================================================
+   MAIN WORKSPACE CONTAINER
+   This is the available area below the navigation.
+   It must not create a full-page scrollbar.
+===================================================== */
+
 .pew-control .pew-dashboard {
   flex: 1 1 0;
+  height: 0;
   min-height: 0;
   min-width: 0;
   margin: 10px;
@@ -143,11 +184,17 @@ body,
   overflow: hidden;
 }
 
+/* =====================================================
+   SCRIPTURE PRESENTER GRID
+   react-grid-layout controls the dashboard panel positions.
+===================================================== */
+
 .presenter-grid-layout {
   min-width: 0;
+  min-height: 0;
 }
 
-.pew-control .presenter-grid-layout>.react-grid-item {
+.pew-control .presenter-grid-layout > .react-grid-item {
   display: flex;
   flex-direction: column;
   gap: 8px;
@@ -159,6 +206,8 @@ body,
   background: #0c1625;
   overflow: hidden;
 }
+
+/* Panel headings. */
 
 .pew-panel-title {
   color: #b19aff;
@@ -173,6 +222,8 @@ body,
   justify-content: space-between;
   gap: 8px;
 }
+
+/* Keep headings and fixed controls from shrinking. */
 
 .pew-panel-title,
 .pew-panel-header-row,
@@ -191,6 +242,8 @@ body,
   flex-shrink: 0;
 }
 
+/* Grid dragging controls. */
+
 .panel-drag-handle {
   user-select: none;
 }
@@ -207,6 +260,10 @@ body,
 .layout-locked .react-resizable-handle {
   display: none;
 }
+
+/* =====================================================
+   QUICK SCRIPTURE SEARCH
+===================================================== */
 
 .quick-scripture-heading {
   display: flex;
@@ -276,6 +333,10 @@ body,
   font-size: 9px;
 }
 
+/* =====================================================
+   FORM FIELDS
+===================================================== */
+
 .pew-form-field label,
 .theme-control label {
   display: block;
@@ -289,7 +350,7 @@ body,
   gap: 8px;
 }
 
-.pew-reference-row>div {
+.pew-reference-row > div {
   flex: 1;
   min-width: 0;
 }
@@ -301,7 +362,12 @@ body,
   font-size: 10px;
 }
 
-/* Only these content regions scroll. Card headings and buttons stay visible. */
+/* =====================================================
+   INDEPENDENT SCROLL AREAS
+   Only content-heavy regions scroll.
+   Panel headers and controls remain visible.
+===================================================== */
+
 .quick-scripture-results,
 .pew-results-list,
 .live-transcript-box,
@@ -315,6 +381,8 @@ body,
   scrollbar-width: thin;
   scrollbar-color: #3c5479 transparent;
 }
+
+/* Quick search results. */
 
 .quick-result-item,
 .pew-result {
@@ -346,6 +414,10 @@ body,
   border-color: #4784ff;
 }
 
+/* =====================================================
+   LIVE TRANSCRIPT
+===================================================== */
+
 .listening-state {
   font-size: 10px;
   color: #8b9cb8;
@@ -354,6 +426,8 @@ body,
 .listening-state.active {
   color: #37db91;
 }
+
+/* Decorative voice activity waveform. */
 
 .waveform {
   flex: 0 0 22px;
@@ -414,6 +488,10 @@ body,
   background: #7c2638;
 }
 
+/* =====================================================
+   SCRIPTURE PREVIEW
+===================================================== */
+
 .pew-preview-canvas,
 .live-output-preview {
   flex: 1 1 0;
@@ -447,7 +525,7 @@ body,
   margin: 0 0 10px;
 }
 
-.pew-preview-content>span,
+.pew-preview-content > span,
 .live-translation {
   font-size: 10px;
   color: #9aaac2;
@@ -466,6 +544,8 @@ body,
 .pew-preview-empty p {
   font-size: 13px;
 }
+
+/* Preview action buttons. */
 
 .pew-preview-actions {
   display: flex;
@@ -491,6 +571,10 @@ body,
   color: #131313;
 }
 
+/* =====================================================
+   LIVE OUTPUT PANEL
+===================================================== */
+
 .live-output-content h3 {
   font-size: 20px;
   margin: 10px 0;
@@ -510,6 +594,10 @@ body,
   border-radius: 3px;
   padding: 3px 6px;
 }
+
+/* =====================================================
+   DETECTED SCRIPTURES
+===================================================== */
 
 .queue-count {
   background: #1c2b43;
@@ -574,6 +662,10 @@ body,
   font-size: 11px;
 }
 
+/* =====================================================
+   SCRIPTURE QUEUE
+===================================================== */
+
 .queue-item {
   display: flex;
   align-items: center;
@@ -582,18 +674,18 @@ body,
   border-bottom: 1px solid #263750;
 }
 
-.queue-item>div {
+.queue-item > div {
   flex: 1;
   min-width: 0;
 }
 
 .queue-item strong,
-.queue-item div>span {
+.queue-item div > span {
   display: block;
   font-size: 11px;
 }
 
-.queue-item div>span {
+.queue-item div > span {
   margin-top: 4px;
   font-size: 9px;
   color: #91a3bf;
@@ -603,6 +695,10 @@ body,
   font-size: 11px;
   color: #8ca5cd;
 }
+
+/* =====================================================
+   THEME CONTROLS
+===================================================== */
 
 .theme-controls {
   display: flex;
@@ -643,22 +739,87 @@ body,
   line-height: 1.4;
 }
 
-@media (max-width: 1250px) {
-  .pew-tabs {
-    display: none;
-  }
+/* =====================================================
+   SCROLLBAR DESIGN
+   Gives internal scroll areas a consistent appearance.
+===================================================== */
 
-  .pew-brand h1 {
-    font-size: 20px;
-  }
+.quick-scripture-results,
+.pew-results-list,
+.live-transcript-box,
+.detections-list,
+.queue-list,
+.pew-preview-canvas,
+.live-output-preview,
+.theme-mini-preview {
+  scrollbar-width: thin;
+  scrollbar-color: #3c5479 transparent;
 }
+
+.quick-scripture-results::-webkit-scrollbar,
+.pew-results-list::-webkit-scrollbar,
+.live-transcript-box::-webkit-scrollbar,
+.detections-list::-webkit-scrollbar,
+.queue-list::-webkit-scrollbar,
+.pew-preview-canvas::-webkit-scrollbar,
+.live-output-preview::-webkit-scrollbar,
+.theme-mini-preview::-webkit-scrollbar {
+  width: 6px;
+}
+
+.quick-scripture-results::-webkit-scrollbar-thumb,
+.pew-results-list::-webkit-scrollbar-thumb,
+.live-transcript-box::-webkit-scrollbar-thumb,
+.detections-list::-webkit-scrollbar-thumb,
+.queue-list::-webkit-scrollbar-thumb,
+.pew-preview-canvas::-webkit-scrollbar-thumb,
+.live-output-preview::-webkit-scrollbar-thumb,
+.theme-mini-preview::-webkit-scrollbar-thumb {
+  background: #3c5479;
+  border-radius: 10px;
+}
+
+/* =====================================================
+   SONG LYRICS WORKSPACE
+   Shares the same available dashboard area.
+   The SongLyrics.css file controls its internal panels.
+===================================================== */
+
+.pew-control .pew-dashboard.song-dashboard {
+  flex: 1 1 0;
+  height: 0;
+  min-height: 0;
+  min-width: 0;
+  margin: 10px;
+  padding: 0;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.pew-control .pew-dashboard.song-dashboard > .song-workspace {
+  flex: 1 1 0;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+}
+
+/* =====================================================
+   SHORT DESKTOP SCREENS
+   Reduces panel spacing to preserve usable content.
+===================================================== */
 
 @media (max-height: 800px) {
   .pew-topbar {
     min-height: 64px;
   }
 
-  .pew-control .presenter-grid-layout>.react-grid-item {
+  .pew-control .pew-dashboard {
+    margin: 7px;
+  }
+
+  .pew-control .presenter-grid-layout > .react-grid-item {
     padding: 8px;
     gap: 5px;
   }
@@ -679,5 +840,745 @@ body,
   .waveform {
     flex-basis: 16px;
     height: 16px;
+  }
+}
+
+/* =====================================================
+   MEDIUM SCREENS
+===================================================== */
+
+@media (max-width: 1250px) {
+  .pew-brand h1 {
+    font-size: 20px;
+  }
+
+  .pew-tabs {
+    gap: 4px;
+  }
+
+  .pew-tabs button {
+    padding: 10px;
+    font-size: 9px;
+  }
+}
+
+/* =====================================================
+   SMALLER SCREENS
+   Narrow screens may need a different arrangement.
+===================================================== */
+
+@media (max-width: 850px) {
+  .pew-topbar {
+    flex-wrap: wrap;
+    padding: 10px 12px;
+    gap: 8px;
+  }
+
+  .pew-status-actions {
+    flex-wrap: wrap;
+  }
+
+  .pew-tabs {
+    order: 3;
+    width: 100%;
+    overflow-x: auto;
+    padding-bottom: 3px;
+  }
+
+  .pew-tabs button {
+    flex-shrink: 0;
+  }
+
+  .pew-brand h1 {
+    font-size: 18px;
+  }
+
+  .pew-control .pew-dashboard {
+    margin: 6px;
+  }
+}
+
+@media (max-width: 500px) {
+  .pew-topbar {
+    min-height: auto;
+  }
+
+  .broadcast-status {
+    padding: 9px 11px;
+    font-size: 9px;
+  }
+
+  .layout-control-btn,
+  .open-output {
+    padding: 8px;
+    font-size: 9px !important;
+  }
+}
+
+
+
+
+
+
+/* =========================================================
+   BIBLE LOWER THIRD CONTROLS
+========================================================= */
+
+.bible-lower-third-controls {
+  margin-top: 18px;
+  padding: 16px;
+  border: 1px solid #dce2eb;
+  border-radius: 10px;
+  background: #f8fafc;
+}
+
+.bible-lower-third-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.bible-lower-third-heading h3 {
+  margin: 0 0 5px;
+  color: #102c50;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.bible-lower-third-heading p {
+  margin: 0;
+  color: #64748b;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.bible-lower-third-connection {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+  font-size: 11px;
+  font-weight: 600;
+  color: #64748b;
+}
+
+.bible-lower-third-connection i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #94a3b8;
+}
+
+.bible-lower-third-connection.connected i {
+  background: #16a34a;
+}
+
+.bible-lower-third-connection.connecting i {
+  background: #eab308;
+}
+
+.bible-lower-third-connection.disconnected i {
+  background: #dc2626;
+}
+
+.bible-lower-third-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.bible-lower-third-actions button {
+  min-height: 36px;
+  padding: 9px 13px;
+  border: 1px solid #d5dce6;
+  border-radius: 6px;
+  background: #ffffff;
+  color: #102c50;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.25px;
+  cursor: pointer;
+  transition:
+    background 0.2s ease,
+    color 0.2s ease,
+    border-color 0.2s ease,
+    transform 0.2s ease;
+}
+
+.bible-lower-third-actions button:hover:not(:disabled) {
+  border-color: #102c50;
+  background: #edf2f8;
+  transform: translateY(-1px);
+}
+
+.bible-lower-third-actions button:active:not(:disabled) {
+  transform: translateY(0);
+}
+
+.bible-lower-third-actions button:first-child {
+  border-color: #102c50;
+  background: #102c50;
+  color: #ffffff;
+}
+
+.bible-lower-third-actions button:first-child:hover:not(:disabled) {
+  background: #1b416e;
+  border-color: #1b416e;
+}
+
+.bible-lower-third-actions button:nth-child(2) {
+  border-color: #e5b52e;
+  background: #ffd447;
+  color: #102c50;
+}
+
+.bible-lower-third-actions button:nth-child(2):hover:not(:disabled) {
+  background: #f5c52e;
+  border-color: #d9a91e;
+}
+
+.bible-lower-third-actions button:nth-child(3) {
+  color: #b42318;
+  border-color: #f0c8c5;
+}
+
+.bible-lower-third-actions button:nth-child(3):hover:not(:disabled) {
+  background: #fff1f0;
+  border-color: #dc2626;
+}
+
+.bible-lower-third-actions button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+  transform: none;
+}
+
+@media (max-width: 600px) {
+  .bible-lower-third-heading {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .bible-lower-third-actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .bible-lower-third-actions button {
+    width: 100%;
+  }
+}
+
+
+/* =========================================
+   MOBILE OVERLAP FIX
+========================================= */
+
+@media screen and (max-width: 768px) {
+  html,
+  body,
+  #root {
+    width: 100%;
+    min-width: 0;
+    height: auto !important;
+    min-height: 100%;
+    overflow-x: hidden !important;
+    overflow-y: auto !important;
+  }
+
+  .pew-control,
+  .pew-control-mobile {
+    position: relative !important;
+    display: flex !important;
+    flex-direction: column !important;
+    width: 100% !important;
+    height: auto !important;
+    min-height: 100dvh;
+    overflow: visible !important;
+    padding: 10px !important;
+    box-sizing: border-box;
+  }
+
+  .pew-dashboard {
+    position: relative !important;
+    display: block !important;
+    width: 100% !important;
+    height: auto !important;
+    min-height: 0 !important;
+    overflow: visible !important;
+  }
+
+  .presenter-grid-layout {
+    position: relative !important;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 14px !important;
+    width: 100% !important;
+    height: auto !important;
+    min-height: 0 !important;
+    overflow: visible !important;
+  }
+
+  .presenter-grid-layout > .react-grid-item {
+    position: relative !important;
+    inset: auto !important;
+    top: auto !important;
+    left: auto !important;
+    right: auto !important;
+    bottom: auto !important;
+
+    display: block !important;
+    float: none !important;
+    width: 100% !important;
+    height: auto !important;
+    min-height: 0 !important;
+    max-width: 100% !important;
+
+    margin: 0 !important;
+    padding: 0 !important;
+
+    transform: none !important;
+    transition: none !important;
+
+    overflow: visible !important;
+    box-sizing: border-box !important;
+  }
+
+  .presenter-grid-layout .react-resizable-handle {
+    display: none !important;
+  }
+
+  .pew-panel,
+  .pew-panel-content,
+  .pew-panel-body {
+    position: relative !important;
+    width: 100% !important;
+    height: auto !important;
+    min-height: 0 !important;
+    max-width: 100% !important;
+    overflow: visible !important;
+    box-sizing: border-box !important;
+  }
+
+  .quick-scripture-panel,
+  .scripture-panel,
+  .transcript-panel,
+  .preview-panel,
+  .detections-panel,
+  .live-output-panel,
+  .queue-panel,
+  .theme-panel {
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    margin-bottom: 0 !important;
+    box-sizing: border-box !important;
+  }
+
+  .pew-topbar {
+    position: relative !important;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: stretch !important;
+    width: 100% !important;
+    height: auto !important;
+    min-height: 0 !important;
+    overflow: visible !important;
+  }
+
+  .pew-tabs {
+    width: 100% !important;
+    max-width: 100% !important;
+    overflow-x: auto !important;
+    white-space: nowrap !important;
+  }
+
+  .pew-status-actions {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    width: 100% !important;
+    gap: 8px !important;
+  }
+
+  .pew-status-actions button {
+    flex: 1 1 140px;
+    min-width: 0;
+  }
+
+  .pew-control input,
+  .pew-control select,
+  .pew-control textarea,
+  .pew-control button {
+    max-width: 100%;
+    box-sizing: border-box;
+  }
+
+  .pew-preview-actions,
+  .bible-lower-third-actions {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 8px !important;
+  }
+
+  .pew-results-list,
+  .quick-scripture-results,
+  .detections-list,
+  .queue-list,
+  .live-transcript-box {
+    max-height: none !important;
+    overflow: visible !important;
+  }
+
+  .pew-preview-canvas,
+  .live-output-preview {
+    width: 100% !important;
+    min-height: 200px !important;
+    height: auto !important;
+  }
+
+  .song-dashboard,
+  .lower-third-dashboard {
+    width: 100% !important;
+    height: auto !important;
+    min-height: 0 !important;
+    overflow: visible !important;
+  }
+}
+
+@media screen and (max-width: 420px) {
+  .pew-control {
+    padding: 7px !important;
+  }
+
+  .pew-preview-actions,
+  .bible-lower-third-actions {
+    grid-template-columns: 1fr !important;
+  }
+
+  .pew-status-actions {
+    flex-direction: column !important;
+  }
+
+  .pew-status-actions button {
+    width: 100% !important;
+  }
+}
+
+/* =========================================
+   MOBILE OVERLAP FIX
+========================================= */
+
+@media screen and (max-width: 768px) {
+  html,
+  body,
+  #root {
+    width: 100%;
+    min-width: 0;
+    height: auto !important;
+    min-height: 100%;
+    overflow-x: hidden !important;
+    overflow-y: auto !important;
+  }
+
+  .pew-control,
+  .pew-control-mobile {
+    position: relative !important;
+    display: flex !important;
+    flex-direction: column !important;
+    width: 100% !important;
+    height: auto !important;
+    min-height: 100dvh;
+    overflow: visible !important;
+    padding: 10px !important;
+    box-sizing: border-box;
+  }
+
+  .pew-dashboard {
+    position: relative !important;
+    display: block !important;
+    width: 100% !important;
+    height: auto !important;
+    min-height: 0 !important;
+    overflow: visible !important;
+  }
+
+  .presenter-grid-layout {
+    position: relative !important;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 14px !important;
+    width: 100% !important;
+    height: auto !important;
+    min-height: 0 !important;
+    overflow: visible !important;
+  }
+
+  .presenter-grid-layout > .react-grid-item {
+    position: relative !important;
+    inset: auto !important;
+    top: auto !important;
+    left: auto !important;
+    right: auto !important;
+    bottom: auto !important;
+
+    display: block !important;
+    float: none !important;
+    width: 100% !important;
+    height: auto !important;
+    min-height: 0 !important;
+    max-width: 100% !important;
+
+    margin: 0 !important;
+    padding: 0 !important;
+
+    transform: none !important;
+    transition: none !important;
+
+    overflow: visible !important;
+    box-sizing: border-box !important;
+  }
+
+  .presenter-grid-layout .react-resizable-handle {
+    display: none !important;
+  }
+
+  .pew-panel,
+  .pew-panel-content,
+  .pew-panel-body {
+    position: relative !important;
+    width: 100% !important;
+    height: auto !important;
+    min-height: 0 !important;
+    max-width: 100% !important;
+    overflow: visible !important;
+    box-sizing: border-box !important;
+  }
+
+  .quick-scripture-panel,
+  .scripture-panel,
+  .transcript-panel,
+  .preview-panel,
+  .detections-panel,
+  .live-output-panel,
+  .queue-panel,
+  .theme-panel {
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    margin-bottom: 0 !important;
+    box-sizing: border-box !important;
+  }
+
+  .pew-topbar {
+    position: relative !important;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: stretch !important;
+    width: 100% !important;
+    height: auto !important;
+    min-height: 0 !important;
+    overflow: visible !important;
+  }
+
+  .pew-tabs {
+    width: 100% !important;
+    max-width: 100% !important;
+    overflow-x: auto !important;
+    white-space: nowrap !important;
+  }
+
+  .pew-status-actions {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    width: 100% !important;
+    gap: 8px !important;
+  }
+
+  .pew-status-actions button {
+    flex: 1 1 140px;
+    min-width: 0;
+  }
+
+  .pew-control input,
+  .pew-control select,
+  .pew-control textarea,
+  .pew-control button {
+    max-width: 100%;
+    box-sizing: border-box;
+  }
+
+  .pew-preview-actions,
+  .bible-lower-third-actions {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 8px !important;
+  }
+
+  .pew-results-list,
+  .quick-scripture-results,
+  .detections-list,
+  .queue-list,
+  .live-transcript-box {
+    max-height: none !important;
+    overflow: visible !important;
+  }
+
+  .pew-preview-canvas,
+  .live-output-preview {
+    width: 100% !important;
+    min-height: 200px !important;
+    height: auto !important;
+  }
+
+  .song-dashboard,
+  .lower-third-dashboard {
+    width: 100% !important;
+    height: auto !important;
+    min-height: 0 !important;
+    overflow: visible !important;
+  }
+}
+
+@media screen and (max-width: 420px) {
+  .pew-control {
+    padding: 7px !important;
+  }
+
+  .pew-preview-actions,
+  .bible-lower-third-actions {
+    grid-template-columns: 1fr !important;
+  }
+
+  .pew-status-actions {
+    flex-direction: column !important;
+  }
+
+  .pew-status-actions button {
+    width: 100% !important;
+  }
+}
+
+/* =========================================
+   MOBILE HEADER AND BUTTON FIX
+========================================= */
+
+@media screen and (max-width: 768px) {
+
+  /* Compact top section */
+  .pew-topbar {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 10px !important;
+    padding: 10px !important;
+    height: auto !important;
+    min-height: 0 !important;
+  }
+
+  /* Keep the header buttons compact */
+  .pew-status-actions {
+    display: flex !important;
+    flex-direction: row !important;
+    flex-wrap: wrap !important;
+    align-items: center !important;
+    gap: 6px !important;
+  }
+
+  .pew-status-actions button,
+  .pew-topbar button {
+    flex: 0 1 auto !important;
+    width: auto !important;
+    min-width: 0 !important;
+    min-height: 34px !important;
+    height: 34px !important;
+    padding: 6px 10px !important;
+    font-size: 12px !important;
+    line-height: 1.2 !important;
+    white-space: nowrap !important;
+  }
+
+  /* Prevent header controls from stretching */
+  .pew-topbar > *,
+  .pew-status-actions > * {
+    max-width: 100% !important;
+  }
+
+  /* Keep tabs horizontally scrollable */
+  .pew-tabs {
+    display: flex !important;
+    flex-wrap: nowrap !important;
+    gap: 6px !important;
+    overflow-x: auto !important;
+    white-space: nowrap !important;
+  }
+
+  .pew-tabs button {
+    flex: 0 0 auto !important;
+    height: 34px !important;
+    padding: 6px 10px !important;
+    font-size: 12px !important;
+  }
+
+  /* Prevent grid items from overlapping */
+  .presenter-grid-layout {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 14px !important;
+    height: auto !important;
+  }
+
+  .presenter-grid-layout > .react-grid-item {
+    position: relative !important;
+    transform: none !important;
+    width: 100% !important;
+    height: auto !important;
+    min-height: 0 !important;
+    top: auto !important;
+    left: auto !important;
+    margin: 0 !important;
+  }
+}
+
+/* MOBILE BIBLE LOWER THIRD BUTTONS */
+@media (max-width: 768px) {
+  .bible-lower-third-controls {
+    width: 100% !important;
+    padding: 8px !important;
+    gap: 8px !important;
+  }
+
+  .bible-lower-third-heading {
+    font-size: 13px !important;
+    flex-wrap: wrap !important;
+  }
+
+  .bible-lower-third-actions {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 6px !important;
+    width: 100% !important;
+  }
+
+  .bible-lower-third-actions button {
+    width: 100% !important;
+    min-width: 0 !important;
+    min-height: 32px !important;
+    height: 32px !important;
+    padding: 5px 7px !important;
+    font-size: 11px !important;
+    line-height: 1 !important;
+    white-space: nowrap !important;
+  }
+}
+
+@media (max-width: 420px) {
+  .bible-lower-third-actions button {
+    font-size: 10px !important;
+    padding: 4px !important;
   }
 }
