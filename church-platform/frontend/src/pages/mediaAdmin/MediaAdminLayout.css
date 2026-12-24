@@ -555,3 +555,91 @@
   }
 
 }
+
+
+.media-admin-logout {
+  border: 1px solid #e1e4e9;
+  border-radius: 6px;
+  padding: 8px 12px;
+  background: #fff;
+  color: #b42318;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.media-admin-logout:hover:not(:disabled) {
+  background: #fff3f2;
+  border-color: #efc5c1;
+}
+
+.media-admin-logout:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.media-admin-logout-error {
+  margin: 12px 20px 0;
+  padding: 11px 14px;
+  border: 1px solid #f1caca;
+  border-radius: 6px;
+  background: #fff3f3;
+  color: #b42318;
+  font-size: 13px;
+}
+
+@media (max-width: 600px) {
+  .media-admin-user-details {
+    display: none;
+  }
+
+  .media-admin-logout {
+    padding: 7px 9px;
+    font-size: 12px;
+  }
+}
+
+.media-admin-logout {
+  border: 1px solid #e1e4e9;
+  border-radius: 7px;
+  padding: 9px 15px;
+  background: #fff;
+  color: #343a46;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.media-admin-logout:hover:not(:disabled) {
+  border-color: #d9534f;
+  color: #c0392b;
+  background: #fff8f8;
+}
+
+.media-admin-logout:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.media-admin-logout-error {
+  margin: 12px 20px 0;
+  padding: 12px 15px;
+  border: 1px solid #f1caca;
+  border-radius: 6px;
+  background: #fff3f3;
+  color: #b42318;
+  font-size: 13px;
+}
+
+@media (max-width: 600px) {
+  .media-admin-topbar-right {
+    gap: 8px;
+  }
+
+  .media-admin-logout {
+    padding: 8px 10px;
+    font-size: 12px;
+  }
+}

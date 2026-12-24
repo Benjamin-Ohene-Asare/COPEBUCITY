@@ -1,3 +1,4 @@
+
 import React, {
   useEffect,
   useState,
@@ -11,7 +12,48 @@ import "./SermonAdmin.css";
 
 
 const API_BASE =
+  import.meta.env.VITE_API_BASE_URL ||
   "http://127.0.0.1:8000/api";
+
+
+const getCsrfToken = () => {
+  const cookie = document.cookie
+    .split("; ")
+    .find((item) =>
+      item.startsWith("csrftoken=")
+    );
+
+  return cookie
+    ? decodeURIComponent(
+        cookie.split("=").slice(1).join("=")
+      )
+    : "";
+};
+
+
+const getErrorMessage = (data, fallback) => {
+  if (typeof data?.detail === "string") {
+    return data.detail;
+  }
+
+  if (typeof data === "string") {
+    return data;
+  }
+
+  if (data && typeof data === "object") {
+    return Object.entries(data)
+      .map(([field, messages]) => {
+        const message = Array.isArray(messages)
+          ? messages.join(", ")
+          : String(messages);
+
+        return `${field}: ${message}`;
+      })
+      .join(" | ") || fallback;
+  }
+
+  return fallback;
+};
 
 
 const SermonAdmin = () => {
@@ -27,24 +69,36 @@ const SermonAdmin = () => {
   const [search, setSearch] =
     useState("");
 
+  const [deletingId, setDeletingId] =
+    useState(null);
+
+
+  // LOAD SERMONS
 
   const loadSermons = async () => {
     try {
       setLoading(true);
       setError("");
 
-      const response =
-        await fetch(
-          `${API_BASE}/sermons/`
-        );
+      const response = await fetch(
+        `${API_BASE}/admin/sermons/`,
+        {
+          method: "GET",
+          credentials: "include",
+          headers: {
+            Accept: "application/json",
+          },
+        }
+      );
 
-      const data =
-        await response.json();
+      const data = await response.json();
 
       if (!response.ok) {
         throw new Error(
-          data.detail ||
-          "Unable to load sermons."
+          getErrorMessage(
+            data,
+            "Unable to load sermons."
+          )
         );
       }
 
@@ -57,9 +111,7 @@ const SermonAdmin = () => {
     } catch (err) {
       console.error(err);
 
-      setError(
-        err.message
-      );
+      setError(err.message);
 
     } finally {
       setLoading(false);
@@ -72,100 +124,103 @@ const SermonAdmin = () => {
   }, []);
 
 
-  const deleteSermon =
-    async (sermon) => {
+  // DELETE SERMON
 
-      const confirmed =
-        window.confirm(
-          `Delete "${sermon.title}"?`
-        );
-
-      if (!confirmed) return;
-
-
-      try {
-        const response =
-          await fetch(
-            `${API_BASE}/sermons/${sermon.slug}/`,
-            {
-              method: "DELETE",
-            }
-          );
-
-
-        if (
-          !response.ok &&
-          response.status !== 204
-        ) {
-          let data = {};
-
-          try {
-            data =
-              await response.json();
-          } catch {
-            // no JSON
-          }
-
-          throw new Error(
-            data.detail ||
-            "Unable to delete sermon."
-          );
-        }
-
-
-        setSermons(
-          (prev) =>
-            prev.filter(
-              (item) =>
-                item.id !== sermon.id
-            )
-        );
-
-      } catch (err) {
-        setError(
-          err.message
-        );
-      }
-    };
-
-
-  const filteredSermons =
-    sermons.filter(
-      (sermon) => {
-
-        const query =
-          search
-            .toLowerCase()
-            .trim();
-
-        if (!query) {
-          return true;
-        }
-
-        return (
-          sermon.title
-            ?.toLowerCase()
-            .includes(query) ||
-
-          sermon.preacher
-            ?.toLowerCase()
-            .includes(query) ||
-
-          sermon.scripture
-            ?.toLowerCase()
-            .includes(query)
-        );
-      }
+  const deleteSermon = async (sermon) => {
+    const confirmed = window.confirm(
+      `Delete "${sermon.title}"?`
     );
 
+    if (!confirmed) return;
 
-  const getImage = (
-    sermon
-  ) => {
+    try {
+      setDeletingId(sermon.id);
+      setError("");
 
+      const csrfToken = getCsrfToken();
+
+      const response = await fetch(
+        `${API_BASE}/admin/sermons/${sermon.id}/`,
+        {
+          method: "DELETE",
+          credentials: "include",
+          headers: {
+            Accept: "application/json",
+            "X-CSRFToken": csrfToken,
+          },
+        }
+      );
+
+      if (!response.ok && response.status !== 204) {
+        let data = {};
+
+        try {
+          data = await response.json();
+        } catch {
+          // Response did not contain JSON.
+        }
+
+        throw new Error(
+          getErrorMessage(
+            data,
+            "Unable to delete sermon."
+          )
+        );
+      }
+
+      setSermons((previous) =>
+        previous.filter(
+          (item) => item.id !== sermon.id
+        )
+      );
+
+    } catch (err) {
+      console.error(err);
+      setError(err.message);
+
+    } finally {
+      setDeletingId(null);
+    }
+  };
+
+
+  // SEARCH
+
+  const filteredSermons = sermons.filter(
+    (sermon) => {
+      const query = search
+        .toLowerCase()
+        .trim();
+
+      if (!query) return true;
+
+      return (
+        sermon.title
+          ?.toLowerCase()
+          .includes(query) ||
+
+        sermon.preacher
+          ?.toLowerCase()
+          .includes(query) ||
+
+        sermon.scripture
+          ?.toLowerCase()
+          .includes(query) ||
+
+        sermon.series_name
+          ?.toLowerCase()
+          .includes(query)
+      );
+    }
+  );
+
+
+  // SERMON IMAGE
+
+  const getImage = (sermon) => {
     return (
-      sermon.image ||
       sermon.thumbnail ||
+      sermon.image ||
       null
     );
   };
@@ -195,7 +250,6 @@ const SermonAdmin = () => {
 
         </div>
 
-
         <Link
           to="/media-admin/sermons/add"
           className="sermon-admin-add-btn"
@@ -216,15 +270,12 @@ const SermonAdmin = () => {
             type="text"
             placeholder="Search sermons..."
             value={search}
-            onChange={(e) =>
-              setSearch(
-                e.target.value
-              )
+            onChange={(event) =>
+              setSearch(event.target.value)
             }
           />
 
         </div>
-
 
         <div className="sermon-admin-total">
 
@@ -276,163 +327,143 @@ const SermonAdmin = () => {
               </tr>
             </thead>
 
-
             <tbody>
 
-              {filteredSermons.map(
-                (sermon) => (
+              {filteredSermons.map((sermon) => (
 
-                  <tr key={sermon.id}>
+                <tr key={sermon.id}>
 
-                    <td>
+                  <td>
 
-                      <div className="sermon-admin-sermon">
+                    <div className="sermon-admin-sermon">
 
-                        <div className="sermon-admin-thumb">
+                      <div className="sermon-admin-thumb">
 
-                          {getImage(
-                            sermon
-                          ) ? (
+                        {getImage(sermon) ? (
 
-                            <img
-                              src={
-                                getImage(
-                                  sermon
-                                )
-                              }
-                              alt={
-                                sermon.title
-                              }
-                            />
+                          <img
+                            src={getImage(sermon)}
+                            alt={sermon.title}
+                          />
 
-                          ) : (
-
-                            <span>
-                              No Image
-                            </span>
-
-                          )}
-
-                        </div>
-
-
-                        <div>
-
-                          <strong>
-                            {
-                              sermon.title
-                            }
-                          </strong>
+                        ) : (
 
                           <span>
-                            {
-                              sermon.slug
-                            }
+                            No Image
                           </span>
 
-                        </div>
+                        )}
 
                       </div>
 
-                    </td>
+                      <div>
+
+                        <strong>
+                          {sermon.title}
+                        </strong>
+
+                        <span>
+                          {sermon.slug}
+                        </span>
+
+                      </div>
+
+                    </div>
+
+                  </td>
 
 
-                    <td>
-                      {
-                        sermon.preacher ||
-                        "-"
+                  <td>
+                    {sermon.preacher || "-"}
+                  </td>
+
+
+                  <td>
+                    {sermon.scripture || "-"}
+                  </td>
+
+
+                  <td>
+                    {
+                      sermon.series_name ||
+                      sermon.series ||
+                      "-"
+                    }
+                  </td>
+
+
+                  <td>
+                    {
+                      sermon.sermon_date ||
+                      sermon.date ||
+                      "-"
+                    }
+                  </td>
+
+
+                  <td>
+
+                    <span
+                      className={
+                        sermon.is_published === false
+                          ? "sermon-status draft"
+                          : "sermon-status published"
                       }
-                    </td>
-
-
-                    <td>
+                    >
                       {
-                        sermon.scripture ||
-                        "-"
+                        sermon.is_published === false
+                          ? "Draft"
+                          : "Published"
                       }
-                    </td>
+                    </span>
+
+                  </td>
 
 
-                    <td>
-                      {
-                        sermon.series_name ||
-                        sermon.series ||
-                        "-"
-                      }
-                    </td>
+                  <td>
+
+                    <div className="sermon-admin-actions">
+
+                      <Link
+                        to={`/sermons/${sermon.slug}`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="sermon-action view"
+                      >
+                        View
+                      </Link>
 
 
-                    <td>
-                      {
-                        sermon.date ||
-                        sermon.sermon_date ||
-                        "-"
-                      }
-                    </td>
+                      <Link
+                        to={`/media-admin/sermons/${sermon.slug}/edit`}
+                        className="sermon-action edit"
+                      >
+                        Edit
+                      </Link>
 
 
-                    <td>
-
-                      <span
-                        className={
-                          sermon.is_published ===
-                          false
-                            ? "sermon-status draft"
-                            : "sermon-status published"
+                      <button
+                        type="button"
+                        className="sermon-action delete"
+                        disabled={deletingId === sermon.id}
+                        onClick={() =>
+                          deleteSermon(sermon)
                         }
                       >
                         {
-                          sermon.is_published ===
-                          false
-                            ? "Draft"
-                            : "Published"
+                          deletingId === sermon.id
+                            ? "Deleting..."
+                            : "Delete"
                         }
-                      </span>
+                      </button>
 
-                    </td>
+                    </div>
 
+                  </td>
 
-                    <td>
+                </tr>
 
-                      <div className="sermon-admin-actions">
-
-                        <Link
-                          to={`/sermons/${sermon.slug}`}
-                          target="_blank"
-                          className="sermon-action view"
-                        >
-                          View
-                        </Link>
-
-
-                        <Link
-                          to={`/media-admin/sermons/${sermon.slug}/edit`}
-                          className="sermon-action edit"
-                        >
-                          Edit
-                        </Link>
-
-
-                        <button
-                          type="button"
-                          className="sermon-action delete"
-                          onClick={() =>
-                            deleteSermon(
-                              sermon
-                            )
-                          }
-                        >
-                          Delete
-                        </button>
-
-                      </div>
-
-                    </td>
-
-                  </tr>
-
-                )
-              )}
+              ))}
 
             </tbody>
 

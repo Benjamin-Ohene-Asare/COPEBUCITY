@@ -4,6 +4,8 @@
    Prevents default browser margins and unwanted overflow.
 ===================================================== */
 
+/* GLOBAL RESET */
+
 * {
   box-sizing: border-box;
 }

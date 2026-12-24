@@ -1,3 +1,4 @@
+
 import os
 from pathlib import Path
 
@@ -97,6 +98,7 @@ WSGI_APPLICATION = "config.wsgi.application"
 ASGI_APPLICATION = "config.asgi.application"
 
 
+# Database configuration.
 # Supabase PostgreSQL when DATABASE_URL is provided.
 # SQLite remains available for local development.
 DATABASE_URL = os.getenv("DATABASE_URL", "").strip()
@@ -171,7 +173,7 @@ STATIC_URL = "/static/"
 STATIC_ROOT = BASE_DIR / "staticfiles"
 
 # Local media configuration.
-# Production uploads need persistent storage configured separately.
+# Production uploads use Supabase Storage.
 MEDIA_URL = "/media/"
 MEDIA_ROOT = BASE_DIR / "media"
 
@@ -179,6 +181,7 @@ MEDIA_ROOT = BASE_DIR / "media"
 EMAIL_BACKEND = "django.core.mail.backends.console.EmailBackend"
 
 
+# CORS configuration.
 CORS_ALLOWED_ORIGINS = env_list(
     "CORS_ALLOWED_ORIGINS",
     "https://copebukrom.vercel.app",
@@ -192,12 +195,31 @@ if DEBUG:
         if origin not in CORS_ALLOWED_ORIGINS:
             CORS_ALLOWED_ORIGINS.append(origin)
 
+CORS_ALLOW_ALL_ORIGINS = False
+
+# Allow React to send and receive Django session cookies.
+CORS_ALLOW_CREDENTIALS = True
+
+
+# CSRF configuration.
 CSRF_TRUSTED_ORIGINS = env_list(
     "CSRF_TRUSTED_ORIGINS",
     "https://copebukrom.vercel.app",
 )
 
-CORS_ALLOW_ALL_ORIGINS = False
+# Ensure configured frontend origins are also trusted for CSRF.
+for origin in CORS_ALLOWED_ORIGINS:
+    if origin not in CSRF_TRUSTED_ORIGINS:
+        CSRF_TRUSTED_ORIGINS.append(origin)
+
+
+# Session and CSRF cookie configuration.
+# The frontend and backend are hosted on HTTPS subdomains.
+SESSION_COOKIE_HTTPONLY = True
+SESSION_COOKIE_SAMESITE = "Lax"
+
+CSRF_COOKIE_HTTPONLY = False
+CSRF_COOKIE_SAMESITE = "Lax"
 
 
 # Production HTTPS settings.
@@ -211,7 +233,6 @@ if ON_VERCEL:
         "https",
     )
 
-SESSION_COOKIE_HTTPONLY = True
 SECURE_CONTENT_TYPE_NOSNIFF = True
 X_FRAME_OPTIONS = "DENY"
 
@@ -224,6 +245,7 @@ CHANNEL_LAYERS = {
         "BACKEND": "channels.layers.InMemoryChannelLayer",
     }
 }
+
 
 # Uploaded files are stored in Supabase Storage.
 STORAGES = {

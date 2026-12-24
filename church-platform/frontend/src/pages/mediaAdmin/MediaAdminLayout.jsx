@@ -1,19 +1,25 @@
+
 import React, { useState } from "react";
 import {
   Link,
   NavLink,
   Outlet,
   useLocation,
+  useNavigate,
 } from "react-router-dom";
+
+import { adminLogout } from "../../api/api";
 
 import "./MediaAdminLayout.css";
 
 
 const MediaAdminLayout = () => {
-  const [sidebarOpen, setSidebarOpen] =
-    useState(false);
+  const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [loggingOut, setLoggingOut] = useState(false);
+  const [logoutError, setLogoutError] = useState("");
 
   const location = useLocation();
+  const navigate = useNavigate();
 
 
   const menuItems = [
@@ -37,31 +43,26 @@ const MediaAdminLayout = () => {
           path: "/media-admin/sermons",
           icon: "S",
         },
-
         {
           label: "Events",
           path: "/media-admin/events",
           icon: "E",
         },
-
         {
           label: "Announcements",
           path: "/media-admin/announcements",
           icon: "A",
         },
-
         {
           label: "Gallery",
           path: "/media-admin/gallery",
           icon: "G",
         },
-
         {
           label: "Live Streams",
           path: "/media-admin/streams",
           icon: "L",
         },
-
         {
           label: "Documents",
           path: "/media-admin/documents",
@@ -78,7 +79,6 @@ const MediaAdminLayout = () => {
           path: "/media-admin/photo-tags",
           icon: "P",
         },
-
         {
           label: "Scripture Presenter",
           path: "/presenter/0fba85b0-3221-4cd7-9d70-4313a2e6501a",
@@ -102,78 +102,66 @@ const MediaAdminLayout = () => {
 
 
   const getPageTitle = () => {
-    if (
-      location.pathname ===
-      "/media-admin"
-    ) {
+    if (location.pathname === "/media-admin") {
       return "Dashboard";
     }
 
-    if (
-      location.pathname.includes(
-        "/sermons"
-      )
-    ) {
+    if (location.pathname.includes("/sermons")) {
       return "Sermons";
     }
 
-    if (
-      location.pathname.includes(
-        "/events"
-      )
-    ) {
+    if (location.pathname.includes("/events")) {
       return "Events";
     }
 
-    if (
-      location.pathname.includes(
-        "/announcements"
-      )
-    ) {
+    if (location.pathname.includes("/announcements")) {
       return "Announcements";
     }
 
-    if (
-      location.pathname.includes(
-        "/gallery"
-      )
-    ) {
+    if (location.pathname.includes("/gallery")) {
       return "Gallery";
     }
 
-    if (
-      location.pathname.includes(
-        "/streams"
-      )
-    ) {
+    if (location.pathname.includes("/streams")) {
       return "Live Streams";
     }
 
-    if (
-      location.pathname.includes(
-        "/documents"
-      )
-    ) {
+    if (location.pathname.includes("/documents")) {
       return "Documents";
     }
 
-    if (
-      location.pathname.includes(
-        "/photo-tags"
-      )
-    ) {
+    if (location.pathname.includes("/photo-tags")) {
       return "Photo Tags";
     }
 
-    if (
-      location.pathname.includes(
-        "/settings"
-      )
-    ) {
+    if (location.pathname.includes("/settings")) {
       return "Site Settings";
     }
 
     return "Media Admin";
+  };
+
+
+  const handleLogout = async () => {
+    if (loggingOut) return;
+
+    setLoggingOut(true);
+    setLogoutError("");
+
+    try {
+      await adminLogout();
+
+      setSidebarOpen(false);
+
+      navigate("/media-admin/login", {
+        replace: true,
+      });
+    } catch (error) {
+      setLogoutError(
+        error.message || "Unable to log out. Please try again."
+      );
+      setLoggingOut(false);
+    }
   };
 
 
@@ -197,13 +185,8 @@ const MediaAdminLayout = () => {
           </div>
 
           <div>
-            <span>
-              EBUCITY
-            </span>
-
-            <strong>
-              Media Admin
-            </strong>
+            <span>EBUCITY</span>
+            <strong>Media Admin</strong>
           </div>
 
         </div>
@@ -211,82 +194,61 @@ const MediaAdminLayout = () => {
 
         <nav className="media-admin-nav">
 
-          {menuItems.map(
-            (group) => (
+          {menuItems.map((group) => (
 
-              <div
-                className="media-admin-nav-group"
-                key={group.section}
-              >
+            <div
+              className="media-admin-nav-group"
+              key={group.section}
+            >
 
-                <span className="media-admin-nav-section">
-                  {group.section}
-                </span>
+              <span className="media-admin-nav-section">
+                {group.section}
+              </span>
 
+              {group.items.map((item) => {
 
-                {group.items.map(
-                  (item) => {
+                if (item.external) {
+                  return (
+                    <Link
+                      key={item.label}
+                      to={item.path}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="media-admin-nav-link"
+                      onClick={() => setSidebarOpen(false)}
+                    >
+                      <span className="media-admin-nav-icon">
+                        {item.icon}
+                      </span>
 
-                    if (item.external) {
-                      return (
-                        <Link
-                          key={item.label}
-                          to={item.path}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="media-admin-nav-link"
-                          onClick={() =>
-                            setSidebarOpen(false)
-                          }
-                        >
+                      <span>{item.label}</span>
+                    </Link>
+                  );
+                }
 
-                          <span className="media-admin-nav-icon">
-                            {item.icon}
-                          </span>
-
-                          <span>
-                            {item.label}
-                          </span>
-
-                        </Link>
-                      );
+                return (
+                  <NavLink
+                    key={item.label}
+                    to={item.path}
+                    end={item.end}
+                    className={({ isActive }) =>
+                      isActive
+                        ? "media-admin-nav-link active"
+                        : "media-admin-nav-link"
                     }
+                    onClick={() => setSidebarOpen(false)}
+                  >
+                    <span className="media-admin-nav-icon">
+                      {item.icon}
+                    </span>
 
+                    <span>{item.label}</span>
+                  </NavLink>
+                );
+              })}
 
-                    return (
-                      <NavLink
-                        key={item.label}
-                        to={item.path}
-                        end={item.end}
-                        className={({
-                          isActive,
-                        }) =>
-                          isActive
-                            ? "media-admin-nav-link active"
-                            : "media-admin-nav-link"
-                        }
-                        onClick={() =>
-                          setSidebarOpen(false)
-                        }
-                      >
-
-                        <span className="media-admin-nav-icon">
-                          {item.icon}
-                        </span>
-
-                        <span>
-                          {item.label}
-                        </span>
-
-                      </NavLink>
-                    );
-                  }
-                )}
-
-              </div>
-
-            )
-          )}
+            </div>
+          ))}
 
         </nav>
 
@@ -319,26 +281,18 @@ const MediaAdminLayout = () => {
             <button
               type="button"
               className="media-admin-menu-btn"
-              onClick={() =>
-                setSidebarOpen(
-                  (prev) => !prev
-                )
-              }
+              onClick={() => setSidebarOpen((prev) => !prev)}
+              aria-label="Toggle sidebar"
             >
               ☰
             </button>
 
-
             <div>
-
               <span className="media-admin-page-label">
                 EBUCITY MEDIA
               </span>
 
-              <h1>
-                {getPageTitle()}
-              </h1>
-
+              <h1>{getPageTitle()}</h1>
             </div>
 
           </div>
@@ -353,7 +307,6 @@ const MediaAdminLayout = () => {
               />
             </div>
 
-
             <div className="media-admin-user">
 
               <div className="media-admin-avatar">
@@ -361,28 +314,39 @@ const MediaAdminLayout = () => {
               </div>
 
               <div>
-                <strong>
-                  Media Admin
-                </strong>
-
-                <span>
-                  Administrator
-                </span>
+                <strong>Media Admin</strong>
+                <span>Administrator</span>
               </div>
 
             </div>
+
+            <button
+              type="button"
+              className="media-admin-logout"
+              onClick={handleLogout}
+              disabled={loggingOut}
+            >
+              {loggingOut ? "Signing out..." : "Logout"}
+            </button>
 
           </div>
 
         </header>
 
 
+        {/* LOGOUT ERROR */}
+
+        {logoutError && (
+          <div className="media-admin-logout-error" role="alert">
+            {logoutError}
+          </div>
+        )}
+
+
         {/* CONTENT */}
 
         <main className="media-admin-content">
-
           <Outlet />
-
         </main>
 
       </div>
@@ -394,9 +358,7 @@ const MediaAdminLayout = () => {
         <button
           type="button"
           className="media-admin-overlay"
-          onClick={() =>
-            setSidebarOpen(false)
-          }
+          onClick={() => setSidebarOpen(false)}
           aria-label="Close sidebar"
         />
       )}

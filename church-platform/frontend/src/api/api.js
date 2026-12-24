@@ -1,15 +1,75 @@
+
 const API_BASE_URL =
   import.meta.env.VITE_API_BASE_URL ||
   "http://127.0.0.1:8000/api";
 
 
+// ==========================================
+// CSRF SECURITY
+// ==========================================
+
+let cachedCsrfToken = null;
+
+
+const getCsrfToken = async (forceRefresh = false) => {
+  if (cachedCsrfToken && !forceRefresh) {
+    return cachedCsrfToken;
+  }
+
+  const response = await fetch(
+    `${API_BASE_URL}/auth/csrf/`,
+    {
+      method: "GET",
+      credentials: "include",
+      headers: {
+        Accept: "application/json",
+      },
+    }
+  );
+
+  const data = await response.json().catch(() => ({}));
+
+  if (!response.ok || !data.csrfToken) {
+    throw new Error(
+      data.detail || "Unable to prepare security token."
+    );
+  }
+
+  cachedCsrfToken = data.csrfToken;
+
+  return cachedCsrfToken;
+};
+
+
+// ==========================================
+// GENERAL API REQUEST
+// ==========================================
+
 const request = async (endpoint, options = {}) => {
-  const response = await fetch(`${API_BASE_URL}${endpoint}`, options);
+  const response = await fetch(
+    `${API_BASE_URL}${endpoint}`,
+    {
+      ...options,
+      credentials: "include",
+    }
+  );
 
   if (!response.ok) {
+    let data = {};
+
+    try {
+      data = await response.json();
+    } catch {
+      // Response was not JSON.
+    }
+
     throw new Error(
-      `API request failed: ${response.status}`
+      data.detail || `API request failed: ${response.status}`
     );
+  }
+
+  if (response.status === 204) {
+    return null;
   }
 
   return response.json();
@@ -17,132 +77,234 @@ const request = async (endpoint, options = {}) => {
 
 
 // ==========================================
+// MEDIA ADMIN AUTHENTICATION
+// ==========================================
+
+export const prepareAdminLogin = async () => {
+  return getCsrfToken(true);
+};
+
+
+export const adminLogin = async (username, password) => {
+  const csrfToken = await getCsrfToken(true);
+
+  const response = await fetch(
+    `${API_BASE_URL}/auth/login/`,
+    {
+      method: "POST",
+      credentials: "include",
+      headers: {
+        "Content-Type": "application/json",
+        Accept: "application/json",
+        "X-CSRFToken": csrfToken,
+      },
+      body: JSON.stringify({
+        username,
+        password,
+      }),
+    }
+  );
+
+  const responseText = await response.text();
+
+  let data = {};
+
+  try {
+    data = JSON.parse(responseText);
+  } catch {
+    // Preserve the original response for diagnosis.
+  }
+
+  if (!response.ok) {
+    throw new Error(
+      `Login error (${response.status}): ${
+        data.detail || responseText.slice(0, 300) || "Unknown error"
+      }`
+    );
+  }
+
+  return data;
+};
+
+
+export const getAdminStatus = async () => {
+  const response = await fetch(
+    `${API_BASE_URL}/auth/status/`,
+    {
+      method: "GET",
+      credentials: "include",
+      headers: {
+        Accept: "application/json",
+      },
+    }
+  );
+
+  if (response.status === 401) {
+    return {
+      authenticated: false,
+    };
+  }
+
+  if (!response.ok) {
+    throw new Error(
+      "Unable to verify administrator session."
+    );
+  }
+
+  return response.json();
+};
+
+
+export const adminLogout = async () => {
+  const csrfToken = await getCsrfToken(true);
+
+  const response = await fetch(
+    `${API_BASE_URL}/auth/logout/`,
+    {
+      method: "POST",
+      credentials: "include",
+      headers: {
+        "Content-Type": "application/json",
+        Accept: "application/json",
+        "X-CSRFToken": csrfToken,
+      },
+      body: JSON.stringify({}),
+    }
+  );
+
+  const data = await response.json().catch(() => ({}));
+
+  if (!response.ok) {
+    throw new Error(
+      data.detail || "Logout failed."
+    );
+  }
+
+  return data;
+};
+
+
+// ==========================================
 // SITE SETTINGS
 // ==========================================
 
-export const getSiteSettings = () => {
-  return request("/site-settings/");
-};
+export const getSiteSettings = () =>
+  request("/site-settings/");
 
 
 // ==========================================
 // HERO
 // ==========================================
 
-export const getHeroSlides = () => {
-  return request("/hero-slides/");
-};
+export const getHeroSlides = () =>
+  request("/hero-slides/");
 
+
+// ==========================================
 // ABOUT
+// ==========================================
 
-export const getAbout = () => {
-  return request("/about/");
-};
+export const getAbout = () =>
+  request("/about/");
 
 
+// ==========================================
 // MINISTRIES
+// ==========================================
 
-export const getMinistries = () => {
-  return request("/ministries/");
-};
+export const getMinistries = () =>
+  request("/ministries/");
 
 
+// ==========================================
 // LEADERS
+// ==========================================
 
-export const getLeaders = () => {
-  return request("/leaders/");
-};
+export const getLeaders = () =>
+  request("/leaders/");
 
 
 // ==========================================
 // SERMONS
 // ==========================================
 
-export const getSermonSeries = () => {
-  return request("/sermon-series/");
-};
+export const getSermonSeries = () =>
+  request("/sermon-series/");
 
 
-export const getSermons = () => {
-  return request("/sermons/");
-};
+export const getSermons = () =>
+  request("/sermons/");
 
 
-export const getSermon = (slug) => {
-  return request(`/sermons/${slug}/`);
-};
+export const getSermon = (slug) =>
+  request(`/sermons/${slug}/`);
 
 
 // ==========================================
 // LIVE STREAMS / VIDEOS
 // ==========================================
 
-export const getStreams = () => {
-  return request("/streams/");
-};
+export const getStreams = () =>
+  request("/streams/");
 
-export const getStream = (slug) => {
-  return request(`/streams/${slug}/`);
-};
+
+export const getStream = (slug) =>
+  request(`/streams/${slug}/`);
 
 
 // ==========================================
 // DOCUMENTS
 // ==========================================
 
-export const getDocumentCategories = () => {
-  return request("/document-categories/");
-};
+export const getDocumentCategories = () =>
+  request("/document-categories/");
 
-export const getDocuments = () => {
-  return request("/documents/");
-};
+
+export const getDocuments = () =>
+  request("/documents/");
 
 
 // ==========================================
 // EVENTS
 // ==========================================
 
-export const getEvents = () => {
-  return request("/events/");
-};
+export const getEvents = () =>
+  request("/events/");
 
-export const getEvent = (slug) => {
-  return request(`/events/${slug}/`);
-};
+
+export const getEvent = (slug) =>
+  request(`/events/${slug}/`);
+
 
 // ==========================================
 // GALLERY
 // ==========================================
 
-export const getGalleryAlbums = () => {
-  return request("/gallery/");
-};
+export const getGalleryAlbums = () =>
+  request("/gallery/");
 
 
-export const getGalleryAlbum = (slug) => {
-  return request(`/gallery/${slug}/`);
-};
+export const getGalleryAlbum = (slug) =>
+  request(`/gallery/${slug}/`);
 
 
-export const uploadGalleryImage = (
-  slug,
-  formData
-) => {
-  return request(
+export const uploadGalleryImage = (slug, formData) =>
+  request(
     `/gallery/${slug}/upload/`,
     {
       method: "POST",
       body: formData,
     }
   );
-};
 
 
-
+// ==========================================
 // PHOTO TAGS
+// ==========================================
+
 export const getPhotoTags = () =>
   request("/photo-tags/");
+
 
 export const applyPhotoTag = async (formData) => {
   const response = await fetch(
@@ -150,6 +312,7 @@ export const applyPhotoTag = async (formData) => {
     {
       method: "POST",
       body: formData,
+      credentials: "include",
     }
   );
 
@@ -163,7 +326,7 @@ export const applyPhotoTag = async (formData) => {
         message = data.detail;
       }
     } catch {
-      // Response was not JSON
+      // Response was not JSON.
     }
 
     throw new Error(message);
@@ -173,25 +336,32 @@ export const applyPhotoTag = async (formData) => {
 };
 
 
+// ==========================================
 // ANNOUNCEMENTS
+// ==========================================
+
 export const getAnnouncements = () =>
   request("/announcements/");
+
 
 export const getAnnouncement = (slug) =>
   request(`/announcements/${slug}/`);
 
 
-
-
 // ==========================================
-// BIBLE
+// BIBLE / PRESENTER
 // ==========================================
 
 export const getBibleTranslations = (options = {}) =>
   request("/presenter/bible/translations/", options);
 
+
 export const getBibleBooks = (options = {}) =>
   request("/presenter/bible/books/", options);
 
+
 export const getBibleVerses = (params, options = {}) =>
-  request(`/presenter/bible/verses/?${new URLSearchParams(params).toString()}`, options);
+  request(
+    `/presenter/bible/verses/?${new URLSearchParams(params).toString()}`,
+    options
+  );

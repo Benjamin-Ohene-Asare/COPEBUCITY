@@ -1,5 +1,5 @@
-from django.urls import path
-
+from django.urls import include, path
+from . import auth_views
 from . import views
 from .sitemap_views import website_sitemap
 
@@ -15,6 +15,10 @@ urlpatterns = [
         views.hero_slides,
         name="hero-slides"
     ),
+    path(
+    "admin/",
+    include("core.admin_urls"),
+),
     path(
     "about/",
     views.about_section,
@@ -149,6 +153,30 @@ path(
     "sitemap.xml",
     website_sitemap,
     name="website-sitemap",
+),
+
+path(
+    "auth/csrf/",
+    auth_views.csrf_token,
+    name="auth-csrf"
+),
+
+path(
+    "auth/login/",
+    auth_views.admin_login,
+    name="auth-login"
+),
+
+path(
+    "auth/status/",
+    auth_views.admin_status,
+    name="auth-status"
+),
+
+path(
+    "auth/logout/",
+    auth_views.admin_logout,
+    name="auth-logout"
 ),
 
 ]

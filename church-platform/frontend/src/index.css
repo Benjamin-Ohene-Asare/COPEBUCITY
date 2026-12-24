@@ -46,4 +46,17 @@ img {
 
 button {
   cursor: pointer;
+}/* GLOBAL PAGE SCROLL FIX */
+html,
+body,
+#root {
+    width: 100%;
+    min-height: 100%;
+    height: auto !important;
+    overflow-x: hidden !important;
+    overflow-y: auto !important;
+}
+
+body {
+    position: static !important;
 }

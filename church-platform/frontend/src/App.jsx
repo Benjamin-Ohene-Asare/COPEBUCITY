@@ -34,6 +34,8 @@ import LowerThirdOutput from "./pages/presenter/LowerThirdOutput";
 /* MEDIA ADMIN */
 import MediaAdminLayout from "./pages/mediaAdmin/MediaAdminLayout";
 import Dashboard from "./pages/mediaAdmin/dashboard/Dashboard";
+import AdminLogin from "./pages/mediaAdmin/auth/AdminLogin";
+import AdminAuthGuard from "./pages/mediaAdmin/auth/AdminAuthGuard";
 
 import SermonAdmin from "./pages/mediaAdmin/sermons/SermonAdmin";
 import AddSermon from "./pages/mediaAdmin/sermons/AddSermon";
@@ -134,12 +136,26 @@ const App = () => {
 
 
         {/* =========================================
-            MEDIA ADMIN WORKSPACE
+            MEDIA ADMIN LOGIN
+        ========================================= */}
+
+        <Route
+          path="/media-admin/login"
+          element={<AdminLogin />}
+        />
+
+
+        {/* =========================================
+            PROTECTED MEDIA ADMIN WORKSPACE
         ========================================= */}
 
         <Route
           path="/media-admin"
-          element={<MediaAdminLayout />}
+          element={
+            <AdminAuthGuard>
+              <MediaAdminLayout />
+            </AdminAuthGuard>
+          }
         >
           <Route index element={<Dashboard />} />
 
@@ -154,10 +170,12 @@ const App = () => {
           {/* GALLERY */}
           <Route path="gallery" element={<GalleryAdmin />} />
           <Route path="gallery/create" element={<CreateGallery />} />
+
           <Route
             path="gallery/:slug/submissions"
             element={<GallerySubmissions />}
           />
+
           <Route
             path="gallery/:slug/upload"
             element={<GalleryUploads />}
@@ -168,6 +186,7 @@ const App = () => {
             path="announcements"
             element={<AnnouncementAdmin />}
           />
+
           <Route
             path="announcements/add"
             element={<AddAnnouncement />}

@@ -6,7 +6,7 @@ import {
   getMinistries,
   getLeaders,
 } from "../../api/api";
-
+import PastoralHistory from "../PastoralHistory/PastoralHistory";
 const MainAbout = () => {
   const [about, setAbout] = useState(null);
   const [ministries, setMinistries] = useState([]);
@@ -174,7 +174,7 @@ const MainAbout = () => {
       {/* =================================
           MINISTRIES
       ================================= */}
-
+<PastoralHistory />
       {ministries.length > 0 && (
 
         <section className="ministries-overview">

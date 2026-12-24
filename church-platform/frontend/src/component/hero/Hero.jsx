@@ -179,7 +179,7 @@ const Hero = () => {
         </div>
       )}
 
-      {siteSettings && (
+      {/* {siteSettings && (
         <div className="hero-info">
           <div className="info-item">
             <span className="info-icon">
@@ -209,7 +209,7 @@ const Hero = () => {
             <span>{siteSettings.location}</span>
           </div>
         </div>
-      )}
+      )} */}
     </section>
   );
 };
